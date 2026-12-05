@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b101b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Масса: Твой План</title>
+    <style>
+        /* Базовые переменные и безопасная тёмная палитра */
+        :root {
+            --bg-app: #0b101b;
+            --bg-card: #131c2e;
+            --bg-card-soft: #1a263d;
+            --bg-input: #0e1524;
+            --border: #283856;
+            --border-accent: #10b981;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-soft: rgba(16, 185, 129, 0.16);
+            --protein: #f59e0b;
+            --protein-soft: rgba(245, 158, 11, 0.18);
+            --danger: #f43f5e;
+            --danger-soft: rgba(244, 63, 94, 0.16);
+            --radius: 16px;
+            --radius-sm: 11px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            pointer-events: auto;
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            height: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            height: auto;
+            background-color: var(--bg-app);
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.45;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y pinch-zoom;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+            touch-action: manipulation;
+        }
+
+        button {
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .pill, .nav-btn, .chip-btn, .card-title {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .app-wrap {
+            width: 100%;
+            max-width: 720px;
+            min-height: auto;
+            height: auto;
+            margin: 0 auto;
+            padding-top: calc(12px + env(safe-area-inset-top, 0px));
+            padding-right: calc(12px + env(safe-area-inset-right, 0px));
+            padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+            padding-left: calc(12px + env(safe-area-inset-left, 0px));
+            overflow: visible;
+            touch-action: pan-y pinch-zoom;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Верхняя панель статуса и навигации */
+        .top-header {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .stats-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background-color: var(--bg-card-soft);
+            border: 1px solid var(--border);
+        }
+
+        .pill-accent {
+            background-color: var(--accent-soft);
+            border-color: var(--accent);
+            color: #6ee7b7;
+        }
+
+        .pill-warm {
+            background-color: var(--protein-soft);
+            border-color: var(--protein);
+            color: #fcd34d;
+        }
+
+        .xp-track {
+            width: 100%;
+            height: 7px;
+            background-color: var(--bg-input);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10b981, #38bdf8);
+            transition: width 0.25s ease;
+        }
+
+        .nav-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .nav-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            min-height: 48px;
+            padding: 8px 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background-color: var(--bg-card-soft);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            position: relative;
+            z-index: 25;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-btn.is-active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #052e16;
+        }
+
+        /* Карточки и экраны */
+        .view-section {
+            display: none;
+            height: auto;
+            overflow: visible;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        .view-section.is-active {
+            display: block;
+            height: auto;
+            overflow: visible;
+        }
+
+        .view-section.is-active {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .card-desc {
+            margin: 0 0 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Шкалы прогресса */
+        .progress-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .date-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .meter-block {
+            margin-bottom: 12px;
+        }
+
+        .meter-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .meter-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .meter-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 12px;
+            background-color: var(--bg-input);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .meter-fill-cal {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent);
+            transition: width 0.25s ease;
+        }
+
+        .meter-fill-prot {
+            height: 100%;
+            width: 0%;
+            background-color: var(--protein);
+            transition: width 0.25s ease;
+        }
+
+        /* Формы и поля ввода */
+        .field-group {
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #e2e8f0;
+        }
+
+        .field-hint {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .input-control, .select-control {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background-color: var(--bg-input);
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .input-control:focus, .select-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        @media (max-width: 520px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .nav-btn {
+                font-size: 12px;
+                padding: 8px 4px;
+            }
+        }
+
+        /* Кнопки */
+        .btn-primary {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background-color: var(--accent);
+            color: #052e16;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            appearance: none;
+            -webkit-appearance: none;
+            min-height: 44px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background-color: var(--bg-card-soft);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-danger-sm {
+            appearance: none;
+            -webkit-appearance: none;
+            min-height: 40px;
+            padding: 6px 11px;
+            border-radius: 9px;
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            background-color: var(--danger-soft);
+            color: #fda4af;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Чипсы-примеры */
+        .chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+
+        .chip-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 8px 12px;
+            min-height: 44px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card-soft);
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--accent);
+        }
+
+        /* Список приёмов пищи и истории */
+        .list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-card-soft);
+            border: 1px solid var(--border);
+        }
+
+        .item-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .item-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .empty-note {
+            padding: 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            background-color: var(--bg-input);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        /* Блок расчёта тренера/врача */
+        .coach-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .coach-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 460px) {
+            .coach-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-tile {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .metric-val {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 2px;
+        }
+
+        .coach-text {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin: 0;
+        }
+
+        /* Уведомление / статус */
+        .status-banner {
+            display: none;
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background-color: var(--accent-soft);
+            border: 1px solid var(--accent);
+            color: #d1fae5;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-banner.is-visible {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* Онбординг при первом запуске */
+        .onboarding-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background-color: rgba(5, 9, 17, 0.92);
+            padding-top: calc(14px + env(safe-area-inset-top, 0px));
+            padding-right: calc(14px + env(safe-area-inset-right, 0px));
+            padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+            padding-left: calc(14px + env(safe-area-inset-left, 0px));
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        .onboarding-overlay.is-open {
+            display: block;
+        }
+
+        .onboarding-panel {
+            max-width: 640px;
+            margin: 12px auto 48px;
+            max-height: calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y pinch-zoom;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        /* Аварийный экран при ошибке JS */
+        #fatal-error-box {
+            display: none;
+            max-width: 600px;
+            margin: 24px auto;
+            padding: 18px;
+            border-radius: var(--radius);
+            background-color: #2a1018;
+            border: 1px solid var(--danger);
+            color: #ffe4e6;
+        }
+
+        #fatal-error-box pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            background-color: rgba(0, 0, 0, 0.35);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Блок аварийного восстановления при ошибке JS -->
+    <div id="fatal-error-box" role="alert">
+        <h2 style="margin:0 0 8px;font-size:18px;">Произошёл сбой интерфейса</h2>
+        <p style="margin:0 0 10px;font-size:13px;">Приложение перехвачено защитным блоком. Вы можете перезапустить его без потери данных.</p>
+        <pre id="fatal-error-details"></pre>
+        <button type="button" id="btn-fatal-restart" class="btn-primary" style="margin-top:10px;">Перезапустить</button>
+    </div>
+
+    <!-- Стартовая анкета при первом запуске -->
+    <div id="onboarding-modal" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+        <div class="onboarding-panel">
+            <h2 id="ob-title" class="card-title" style="font-size:20px;">Масса: Твой План — Анкета старта</h2>
+            <p class="card-desc">Заполните данные один раз. Фитнес-тренер и врач рассчитают ориентир по весу, суточный расход, калории и белок. При необходимости цифры можно поправить вручную.</p>
+
+            <form id="onboarding-form" novalidate>
+                <div class="grid-3">
+                    <div class="field-group">
+                        <label class="field-label" for="ob-sex">Пол</label>
+                        <select id="ob-sex" class="select-control">
+                            <option value="male">Мужской</option>
+                            <option value="female">Женский</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="ob-age">Возраст (лет)</label>
+                        <input id="ob-age" type="text" inputmode="decimal" class="input-control" value="22">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="ob-height">Рост (см)</label>
+                        <input id="ob-height" type="text" inputmode="decimal" class="input-control" value="178">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label class="field-label" for="ob-weight">Вес сейчас (кг)</label>
+                        <input id="ob-weight" type="text" inputmode="decimal" class="input-control" value="65">
+                        <span class="field-hint">Можно ввести с запятой или точкой, например 65,5</span>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="ob-build">Тип телосложения</label>
+                        <select id="ob-build" class="select-control">
+                            <option value="ectomorph">Эктоморф (худощавый, узкие запястья)</option>
+                            <option value="mesomorph" selected>Нормостеник (среднее телосложение)</option>
+                            <option value="endomorph">Гиперстеник (широкая кость, склонность к полноте)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label class="field-label" for="ob-activity">Образ жизни и активность</label>
+                        <select id="ob-activity" class="select-control">
+                            <option value="sedentary">1. Сидячий (офис/учёба, мало шагов)</option>
+                            <option value="light">2. Лёгкий (прогулки, 1–2 тренировки)</option>
+                            <option value="moderate" selected>3. Средний (3 тренировки в неделю)</option>
+                            <option value="active">4. Активный (4–5 силовых + движение)</option>
+                            <option value="athlete">5. Высокий расход (тяжёлый труд или спорт каждый день)</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="ob-pace">Темп набора веса</label>
+                        <select id="ob-pace" class="select-control">
+                            <option value="slow">Плавный (~+0,25 кг/нед, минимум лишнего)</option>
+                            <option value="comfort" selected>Комфортный (~+0,45 кг/нед, сбалансированный)</option>
+                            <option value="fast">Ускоренный (~+0,7 кг/нед, для трудного набора)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Расчёт тренера/врача -->
+                <div class="coach-box">
+                    <div class="coach-metrics">
+                        <div class="metric-tile">
+                            <div class="metric-label">ИМТ и оценка</div>
+                            <div id="ob-bmi-out" class="metric-val">—</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-label">Поддержание (TDEE)</div>
+                            <div id="ob-tdee-out" class="metric-val">—</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-label">Рекомендуемый вес</div>
+                            <div id="ob-rec-weight-out" class="metric-val">—</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-label">Ориентир по сроку</div>
+                            <div id="ob-weeks-out" class="metric-val">—</div>
+                        </div>
+                    </div>
+                    <p id="ob-coach-note" class="coach-text"></p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="field-group">
+                        <label class="field-label" for="ob-goal-weight">Целевой вес (кг)</label>
+                        <input id="ob-goal-weight" type="text" inputmode="decimal" class="input-control">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="ob-cal-target">Норма ккал / день</label>
+                        <input id="ob-cal-target" type="text" inputmode="decimal" class="input-control">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="ob-prot-target">Норма белка (г)</label>
+                        <input id="ob-prot-target" type="text" inputmode="decimal" class="input-control">
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-ob-save" class="btn-primary">Сохранить и начать</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основной контейнер приложения -->
+    <div id="app-main" class="app-wrap">
+        <header class="top-header">
+            <div class="brand-row">
+                <div>
+                    <h1 class="brand-title">Масса: Твой План</h1>
+                    <div id="header-goal-line" class="brand-sub">Цель: 75,0 кг • Сейчас: 65,0 кг</div>
+                </div>
+                <div class="stats-badges">
+                    <span id="badge-level" class="pill pill-accent">Ур. 1</span>
+                    <span id="badge-xp" class="pill">0 / 200 XP</span>
+                    <span id="badge-streak" class="pill pill-warm">Серия: 1 дн.</span>
+                </div>
+            </div>
+
+            <div class="xp-track" aria-hidden="true">
+                <div id="xp-bar-fill" class="xp-fill"></div>
+            </div>
+
+            <nav class="nav-row" aria-label="Разделы приложения">
+                <button type="button" id="nav-today" data-tab="today" class="nav-btn is-active">Сегодня</button>
+                <button type="button" id="nav-progress" data-tab="progress" class="nav-btn">Прогресс</button>
+                <button type="button" id="nav-settings" data-tab="settings" class="nav-btn">Настройки</button>
+                <button type="button" id="nav-rules" data-tab="rules" class="nav-btn">Правила</button>
+            </nav>
+        </header>
+
+        <div id="status-banner" class="status-banner" role="status">
+            <span id="status-banner-text"></span>
+            <button type="button" id="btn-hide-banner" class="btn-secondary" style="min-height:30px;padding:4px 9px;font-size:12px;">Ок</button>
+        </div>
+
+        <!-- ЭКРАН 1: СЕГОДНЯ -->
+        <section id="view-today" class="view-section is-active" aria-label="Сегодня">
+            <div class="card">
+                <div class="progress-top">
+                    <span id="today-date-label" class="date-label">Сегодня</span>
+                    <button type="button" id="btn-new-day" class="btn-secondary">Новый день</button>
+                </div>
+
+                <div class="meter-block">
+                    <div class="meter-head">
+                        <span>Калории</span>
+                        <span><span id="today-cal-val">0</span> / <span id="today-cal-target">2800</span> ккал <span class="meter-sub" id="today-cal-rem">(осталось 2800)</span></span>
+                    </div>
+                    <div class="meter-track">
+                        <div id="today-cal-bar" class="meter-fill-cal"></div>
+                    </div>
+                </div>
+
+                <div class="meter-block">
+                    <div class="meter-head">
+                        <span>Белок</span>
+                        <span><span id="today-prot-val">0</span> / <span id="today-prot-target">130</span> г <span class="meter-sub" id="today-prot-rem">(осталось 130)</span></span>
+                    </div>
+                    <div class="meter-track">
+                        <div id="today-prot-bar" class="meter-fill-prot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Что ты сейчас съел?</h2>
+                <p class="card-desc">Напишите обычными словами или укажите граммы/калории/белок — мы сразу посчитаем и начислим XP.</p>
+
+                <div class="chips-wrap" id="food-examples">
+                    <button type="button" class="chip-btn" data-sample="тарелка риса с гуляшом">тарелка риса с гуляшом</button>
+                    <button type="button" class="chip-btn" data-sample="3 яйца и 2 тоста">3 яйца и 2 тоста</button>
+                    <button type="button" class="chip-btn" data-sample="овсянка на молоке с бананом">овсянка на молоке с бананом</button>
+                    <button type="button" class="chip-btn" data-sample="куриная грудка 200 г и гречка">куриная грудка 200 г и гречка</button>
+                    <button type="button" class="chip-btn" data-sample="творог 200 г и банан">творог 200 г и банан</button>
+                </div>
+
+                <form id="food-add-form" novalidate>
+                    <div class="field-group">
+                        <label class="field-label" for="food-text-input">Приём пищи</label>
+                        <input id="food-text-input" type="text" class="input-control" placeholder="Например: тарелка риса с гуляшом или 250 г макарон">
+                    </div>
+                    <button type="submit" id="btn-add-food" class="btn-primary">Добавить (+XP)</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Съедено сегодня</h2>
+                <div id="today-meals-list" class="list-stack"></div>
+            </div>
+        </section>
+
+        <!-- ЭКРАН 2: ПРОГРЕСС -->
+        <section id="view-progress" class="view-section" aria-label="Прогресс">
+            <div class="card">
+                <h2 class="card-title">Обновить текущий вес</h2>
+                <p class="card-desc">Записывайте вес раз в несколько дней утром натощак. Поддерживается запятая и точка.</p>
+
+                <form id="weight-update-form" novalidate>
+                    <div class="grid-2" style="align-items:end;">
+                        <div class="field-group" style="margin-bottom:0;">
+                            <label class="field-label" for="progress-weight-input">Новый вес (кг)</label>
+                            <input id="progress-weight-input" type="text" inputmode="decimal" class="input-control" placeholder="Например: 68,5">
+                        </div>
+                        <button type="submit" id="btn-save-weight" class="btn-primary">Записать вес</button>
+                    </div>
+                </form>
+
+                <div class="coach-metrics" style="margin-top:12px;margin-bottom:0;">
+                    <div class="metric-tile">
+                        <div class="metric-label">Текущий вес</div>
+                        <div id="prog-current-weight" class="metric-val">65,0 кг</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-label">Цель и остаток</div>
+                        <div id="prog-goal-diff" class="metric-val">Цель 75,0 кг</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">История веса</h2>
+                <div id="weight-history-list" class="list-stack"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Архив прошлых дней</h2>
+                <p class="card-desc">Сюда попадают завершённые дни при нажатии «Новый день» или при смене даты по часам.</p>
+                <div id="day-history-list" class="list-stack"></div>
+            </div>
+        </section>
+
+        <!-- ЭКРАН 3: НАСТРОЙКИ -->
+        <section id="view-settings" class="view-section" aria-label="Настройки">
+            <div class="card">
+                <h2 class="card-title">Параметры тела и цели</h2>
+                <p class="card-desc">Измените параметры или скорректируйте нормы калорий, белка и целевого веса.</p>
+
+                <form id="settings-form" novalidate>
+                    <div class="grid-3">
+                        <div class="field-group">
+                            <label class="field-label" for="set-sex">Пол</label>
+                            <select id="set-sex" class="select-control">
+                                <option value="male">Мужской</option>
+                                <option value="female">Женский</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="set-age">Возраст (лет)</label>
+                            <input id="set-age" type="text" inputmode="decimal" class="input-control">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="set-height">Рост (см)</label>
+                            <input id="set-height" type="text" inputmode="decimal" class="input-control">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="field-group">
+                            <label class="field-label" for="set-weight">Вес сейчас (кг)</label>
+                            <input id="set-weight" type="text" inputmode="decimal" class="input-control">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="set-build">Тип телосложения</label>
+                            <select id="set-build" class="select-control">
+                                <option value="ectomorph">Эктоморф</option>
+                                <option value="mesomorph">Нормостеник</option>
+                                <option value="endomorph">Гиперстеник</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="field-group">
+                            <label class="field-label" for="set-activity">Образ жизни и активность</label>
+                            <select id="set-activity" class="select-control">
+                                <option value="sedentary">1. Сидячий (офис/учёба, мало шагов)</option>
+                                <option value="light">2. Лёгкий (прогулки, 1–2 тренировки)</option>
+                                <option value="moderate">3. Средний (3 тренировки в неделю)</option>
+                                <option value="active">4. Активный (4–5 силовых + движение)</option>
+                                <option value="athlete">5. Высокий расход (тяжёлый труд или спорт каждый день)</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="set-pace">Темп набора веса</label>
+                            <select id="set-pace" class="select-control">
+                                <option value="slow">Плавный (~+0,25 кг/нед)</option>
+                                <option value="comfort">Комфортный (~+0,45 кг/нед)</option>
+                                <option value="fast">Ускоренный (~+0,7 кг/нед)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="coach-box">
+                        <div class="coach-metrics">
+                            <div class="metric-tile">
+                                <div class="metric-label">ИМТ и оценка</div>
+                                <div id="set-bmi-out" class="metric-val">—</div>
+                            </div>
+                            <div class="metric-tile">
+                                <div class="metric-label">Поддержание (TDEE)</div>
+                                <div id="set-tdee-out" class="metric-val">—</div>
+                            </div>
+                            <div class="metric-tile">
+                                <div class="metric-label">Рекомендуемый вес</div>
+                                <div id="set-rec-weight-out" class="metric-val">—</div>
+                            </div>
+                            <div class="metric-tile">
+                                <div class="metric-label">Ориентир по сроку</div>
+                                <div id="set-weeks-out" class="metric-val">—</div>
+                            </div>
+                        </div>
+                        <p id="set-coach-note" class="coach-text"></p>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="field-group">
+                            <label class="field-label" for="set-goal-weight">Целевой вес (кг)</label>
+                            <input id="set-goal-weight" type="text" inputmode="decimal" class="input-control">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="set-cal-target">Норма ккал / день</label>
+                            <input id="set-cal-target" type="text" inputmode="decimal" class="input-control">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="set-prot-target">Норма белка (г)</label>
+                            <input id="set-prot-target" type="text" inputmode="decimal" class="input-control">
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="submit" id="btn-save-settings" class="btn-primary" style="flex:1 1 200px;">Сохранить изменения</button>
+                        <button type="button" id="btn-apply-coach" class="btn-secondary">Подставить расчёт тренера</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Экспорт / Импорт данных (JSON)</h2>
+                <p class="card-desc">Сохраните резервную копию профиля, истории веса и архива дней на телефон или восстановите её при переустановке APK.</p>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <button type="button" id="btn-export-json" class="btn-secondary" style="flex:1 1 160px;">Скачать резервную копию</button>
+                    <button type="button" id="btn-copy-json" class="btn-secondary" style="flex:1 1 160px;">Скопировать JSON</button>
+                    <button type="button" id="btn-open-import-file" class="btn-secondary" style="flex:1 1 160px;">Загрузить из файла</button>
+                </div>
+                <input id="import-json-file" type="file" accept=".json,application/json" style="display:none;">
+
+                <div class="field-group" style="margin-bottom:8px;">
+                    <label class="field-label" for="json-backup-textarea">Текст резервной копии (для ручного переноса)</label>
+                    <textarea id="json-backup-textarea" class="input-control" rows="4" placeholder='Нажмите «Скачать резервную копию» / «Скопировать JSON» или вставьте сюда JSON и нажмите «Импортировать из текста»'></textarea>
+                </div>
+                <button type="button" id="btn-import-json-text" class="btn-secondary">Импортировать из текста</button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Как упаковать в APK (WebView / TWA / PWABuilder)</h2>
+                <p class="card-desc">Готовый однофайловый HTML можно обернуть в Android-приложение за несколько шагов:</p>
+
+                <div class="list-stack">
+                    <div class="list-item">
+                        <div>
+                            <div class="item-title">1. Разместите HTML по ссылке (HTTPS)</div>
+                            <div class="item-meta">Загрузите этот файл (например, как <code>index.html</code>) на бесплатный HTTPS-хостинг (GitHub Pages, Vercel или Netlify), чтобы у приложения был постоянный адрес и стабильное хранилище.</div>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <div class="item-title">2. Соберите APK через PWABuilder или WebView</div>
+                            <div class="item-meta">В <strong>PWABuilder</strong> укажите ваш HTTPS-URL и сформируйте пакет для Android. Либо в <strong>Android Studio</strong> создайте проект с <code>WebView</code>, включите JavaScript и DOM Storage (<code>domStorageEnabled = true</code>) и загрузите ваш файл/URL.</div>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <div class="item-title">3. Подпишите и установите APK</div>
+                            <div class="item-meta">Соберите debug или release <code>.apk</code> в Android Studio, перенесите на смартфон и разрешите установку из доверенного источника при первом запуске.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭКРАН 4: ПРАВИЛА -->
+        <section id="view-rules" class="view-section" aria-label="Правила">
+            <div class="card">
+                <h2 class="card-title">Как устроен набор массы в приложении</h2>
+                <p class="card-desc">Коротко о главных принципах, чтобы вес рос стабильно и без лишней суеты.</p>
+
+                <div class="list-stack">
+                    <div class="list-item">
+                        <div>
+                            <div class="item-title">1. Профицит калорий каждый день</div>
+                            <div class="item-meta">Чтобы вес рос, нужно стабильно получать чуть больше энергии, чем тратит организм за день с учётом активности.</div>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <div class="item-title">2. Достаточно белка для мышц</div>
+                            <div class="item-meta">Белок даёт строительный материал для тканей при силовых нагрузках и восстановлении.</div>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <div class="item-title">3. Автопереход на новый день</div>
+                            <div class="item-meta">При наступлении новой календарной даты по часам (или при нажатии «Новый день») текущий день сохраняется в архив, а счётчики обнуляются.</div>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <div class="item-title">4. Опыт (XP) и уровни</div>
+                            <div class="item-meta">За каждый записанный приём пищи вы получаете +25 XP. Каждые 200 XP повышают уровень — записывать еду проще и приятнее.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // Безопасное хранилище с резервом в памяти на случай строгой песочницы
+            var memoryStorage = {};
+            var STORAGE_KEY = "massa_tvoy_plan_v1";
+
+            function safeGetStorage() {
+                try {
+                    if (window.localStorage) {
+                        var testKey = "__massa_test__";
+                        window.localStorage.setItem(testKey, "1");
+                        window.localStorage.removeItem(testKey);
+                        return {
+                            getItem: function (k) {
+                                try { return window.localStorage.getItem(k); } catch (e) { return memoryStorage[k] || null; }
+                            },
+                            setItem: function (k, v) {
+                                memoryStorage[k] = String(v);
+                                try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+                            }
+                        };
+                    }
+                } catch (e) {}
+                return {
+                    getItem: function (k) { return Object.prototype.hasOwnProperty.call(memoryStorage, k) ? memoryStorage[k] : null; },
+                    setItem: function (k, v) { memoryStorage[k] = String(v); }
+                };
+            }
+
+            var store = safeGetStorage();
+
+            function showFatalError(err) {
+                try {
+                    var appMain = document.getElementById("app-main");
+                    var obModal = document.getElementById("onboarding-modal");
+                    var box = document.getElementById("fatal-error-box");
+                    var details = document.getElementById("fatal-error-details");
+                    if (appMain) appMain.style.display = "none";
+                    if (obModal) obModal.classList.remove("is-open");
+                    if (details) {
+                        details.textContent = (err && (err.stack || err.message)) ? (err.stack || err.message) : String(err);
+                    }
+                    if (box) box.style.display = "block";
+                } catch (e) {}
+            }
+
+            window.addEventListener("error", function (event) {
+                showFatalError(event.error || event.message || "Неизвестная ошибка");
+            });
+
+            window.addEventListener("unhandledrejection", function (event) {
+                showFatalError(event.reason || "Необработанное отклонение промиса");
+            });
+
+            var restartBtn = document.getElementById("btn-fatal-restart");
+            if (restartBtn) {
+                restartBtn.addEventListener("click", function () {
+                    try {
+                        var box = document.getElementById("fatal-error-box");
+                        var appMain = document.getElementById("app-main");
+                        if (box) box.style.display = "none";
+                        if (appMain) appMain.style.display = "block";
+                        bootApp();
+                    } catch (e) {
+                        showFatalError(e);
+                    }
+                });
+            }
+
+            // Парсер дробных чисел с поддержкой запятой и точки
+            function parseNum(val, fallback) {
+                if (typeof val === "number") {
+                    return Number.isFinite(val) ? val : fallback;
+                }
+                if (val === null || val === undefined) return fallback;
+                var cleaned = String(val).replace(/\s+/g, "").replace(",", ".").replace(/[^0-9.\-]/g, "");
+                var parsed = parseFloat(cleaned);
+                return Number.isFinite(parsed) ? parsed : fallback;
+            }
+
+            function formatRuNum(val, decimals) {
+                var n = parseNum(val, 0);
+                var fixed = typeof decimals === "number" ? n.toFixed(decimals) : String(n);
+                return fixed.replace(".", ",");
+            }
+
+            function getTodayKey() {
+                var now = new Date();
+                var y = now.getFullYear();
+                var m = String(now.getMonth() + 1).padStart(2, "0");
+                var d = String(now.getDate()).padStart(2, "0");
+                return y + "-" + m + "-" + d;
+            }
+
+            function formatDateDisplay(isoKey) {
+                if (!isoKey || typeof isoKey !== "string") return "Сегодня";
+                var parts = isoKey.split("-");
+                if (parts.length !== 3) return isoKey;
+                return parts[2] + "." + parts[1] + "." + parts[0];
+            }
+
+            // Базовые блюда для умного локального парсера
+            var FOOD_PRESETS = [
+                { keys: ["гуляш", "рис с гуляшом", "рис"], name: "Рис с гуляшом", defaultGrams: 350, calPer100: 155, protPer100: 7.5 },
+                { keys: ["гречк", "греча"], name: "Гречка отварная", defaultGrams: 250, calPer100: 110, protPer100: 4.2 },
+                { keys: ["макарон", "паст", "спагетти"], name: "Макароны отварные", defaultGrams: 260, calPer100: 140, protPer100: 4.8 },
+                { keys: ["курин", "курица", "грудк", "филе"], name: "Куриная грудка", defaultGrams: 200, calPer100: 145, protPer100: 27.0 },
+                { keys: ["говядин", "стейк", "мяс"], name: "Говядина отварная/тушёная", defaultGrams: 200, calPer100: 210, protPer100: 24.0 },
+                { keys: ["яйц", "омлет", "яичниц"], name: "Яйца", defaultGrams: 120, calPer100: 155, protPer100: 12.5 },
+                { keys: ["тост", "хлеб", "бутерброд"], name: "Тосты / хлеб", defaultGrams: 80, calPer100: 265, protPer100: 8.5 },
+                { keys: ["овсянк", "геркулес", "каш"], name: "Овсяная каша", defaultGrams: 280, calPer100: 125, protPer100: 4.5 },
+                { keys: ["банан"], name: "Банан", defaultGrams: 130, calPer100: 96, protPer100: 1.5 },
+                { keys: ["творог"], name: "Творог", defaultGrams: 200, calPer100: 120, protPer100: 17.0 },
+                { keys: ["молок", "кефир", "ряженк"], name: "Молочный напиток", defaultGrams: 250, calPer100: 60, protPer100: 3.2 },
+                { keys: ["протеин", "коктейл", "гейнер"], name: "Коктейль для массы", defaultGrams: 300, calPer100: 135, protPer100: 9.0 },
+                { keys: ["картофел", "картошк", "пюре"], name: "Картофель", defaultGrams: 250, calPer100: 95, protPer100: 2.2 },
+                { keys: ["рыб", "лосос", "тунец", "минтай"], name: "Рыба", defaultGrams: 200, calPer100: 150, protPer100: 22.0 },
+                { keys: ["орех", "арахис", "миндал"], name: "Орехи", defaultGrams: 50, calPer100: 580, protPer100: 18.0 },
+                { keys: ["шаурм", "бургер", "пицц"], name: "Сытный перекус", defaultGrams: 320, calPer100: 245, protPer100: 11.0 }
+            ];
+
+            function parseFoodInput(rawText) {
+                var text = String(rawText || "").trim();
+                var lower = text.toLowerCase();
+
+                // Прямое указание калорий и/или белка в тексте
+                var explicitCalMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(ккал|кал)/);
+                var explicitProtMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:г\s*белка|белка|протеина)/);
+
+                // Поиск граммов или штук
+                var grams = null;
+                var gramMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(г|гр|грамм|мл)/);
+                if (gramMatch) {
+                    grams = Math.max(10, Math.round(parseNum(gramMatch[1], 150)));
+                }
+
+                var pieceMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(шт|штук|яйц|банан|тост|куск|порц|тарелк|стакан|кружк)/);
+                var countFactor = 1;
+                if (pieceMatch) {
+                    countFactor = Math.max(0.5, parseNum(pieceMatch[1], 1));
+                } else if (/\bпол\s*тарелк|\bполпорц|\bполовина\b/.test(lower)) {
+                    countFactor = 0.5;
+                } else if (/\bбольш|\bдвойн|\bдве\s+тарелк|\b2\s+тарелк/.test(lower)) {
+                    countFactor = 1.45;
+                }
+
+                var matchedPreset = null;
+                for (var i = 0; i < FOOD_PRESETS.length; i++) {
+                    var preset = FOOD_PRESETS[i];
+                    for (var j = 0; j < preset.keys.length; j++) {
+                        if (lower.indexOf(preset.keys[j]) !== -1) {
+                            matchedPreset = preset;
+                            break;
+                        }
+                    }
+                    if (matchedPreset) break;
+                }
+
+                var finalGrams = grams || (matchedPreset ? Math.round(matchedPreset.defaultGrams * countFactor) : Math.round(200 * countFactor));
+                var cal = matchedPreset
+                    ? Math.round((matchedPreset.calPer100 * finalGrams) / 100)
+                    : Math.round(finalGrams * 1.45);
+                var prot = matchedPreset
+                    ? Math.round((matchedPreset.protPer100 * finalGrams) / 100)
+                    : Math.round(finalGrams * 0.06);
+
+                if (explicitCalMatch) {
+                    cal = Math.max(5, Math.round(parseNum(explicitCalMatch[1], cal)));
+                }
+                if (explicitProtMatch) {
+                    prot = Math.max(0, Math.round(parseNum(explicitProtMatch[1], prot)));
+                }
+
+                // Если указано несколько блюд через "и" / "+"
+                var parts = text.split(/\s+\+\s+|\s+и\s+/i);
+                if (!matchedPreset && !explicitCalMatch && parts.length > 1) {
+                    var sumCal = 0;
+                    var sumProt = 0;
+                    for (var p = 0; p < parts.length; p++) {
+                        var sub = parseFoodInput(parts[p]);
+                        sumCal += sub.cal;
+                        sumProt += sub.prot;
+                    }
+                    cal = Math.max(20, sumCal);
+                    prot = Math.max(1, sumProt);
+                }
+
+                return {
+                    name: text,
+                    grams: finalGrams,
+                    cal: cal,
+                    prot: prot
+                };
+            }
+
+            // Расчёт фитнес-тренера / врача
+            function calculateCoachPlan(params) {
+                var sex = params.sex === "female" ? "female" : "male";
+                var age = Math.min(90, Math.max(14, parseNum(params.age, 22)));
+                var height = Math.min(230, Math.max(130, parseNum(params.height, 178)));
+                var weight = Math.min(250, Math.max(35, parseNum(params.weight, 65)));
+                var build = params.build || "mesomorph";
+                var activity = params.activity || "moderate";
+                var pace = params.pace || "comfort";
+
+                var heightM = height / 100;
+                var bmi = weight / (heightM * heightM);
+
+                var bmiLabel = "Норма";
+                if (bmi < 18.5) {
+                    bmiLabel = "Дефицит массы";
+                } else if (bmi >= 25 && bmi < 30) {
+                    bmiLabel = "Повышенный ИМТ";
+                } else if (bmi >= 30) {
+                    bmiLabel = "Высокий ИМТ";
+                }
+
+                // Формула Миффлина — Сан Жеора (BMR)
+                var bmr = 10 * weight + 6.25 * height - 5 * age + (sex === "male" ? 5 : -161);
+
+                var activityFactors = {
+                    sedentary: 1.2,
+                    light: 1.375,
+                    moderate: 1.55,
+                    active: 1.725,
+                    athlete: 1.9
+                };
+                var factor = activityFactors[activity] || 1.55;
+                var tdee = Math.round(bmr * factor);
+
+                // Целевой ИМТ с поправкой на телосложение и пол
+                var targetBmi = sex === "male" ? 22.4 : 21.3;
+                if (build === "ectomorph") targetBmi -= 0.4;
+                if (build === "endomorph") targetBmi += 0.8;
+
+                var idealWeight = targetBmi * heightM * heightM;
+                var recGoalWeight = Math.max(weight + 2, Math.round(idealWeight * 2) / 2);
+                if (weight >= idealWeight) {
+                    recGoalWeight = Math.round((weight + 4) * 2) / 2;
+                }
+
+                var paceMap = {
+                    slow: { surplus: 280, weeklyKg: 0.25, protPerKg: 1.8, label: "плавный" },
+                    comfort: { surplus: 480, weeklyKg: 0.45, protPerKg: 2.0, label: "комфортный" },
+                    fast: { surplus: 720, weeklyKg: 0.7, protPerKg: 2.1, label: "ускоренный" }
+                };
+                var paceCfg = paceMap[pace] || paceMap.comfort;
+
+                var calTarget = Math.max(1500, Math.round((tdee + paceCfg.surplus) / 10) * 10);
+                var protTarget = Math.max(60, Math.round(recGoalWeight * paceCfg.protPerKg));
+
+                var diffKg = Math.max(0.5, recGoalWeight - weight);
+                var estWeeks = Math.max(2, Math.round(diffKg / paceCfg.weeklyKg));
+
+                var note = "Врач и тренер рекомендуют " + paceCfg.label + " набор: цель " +
+                    formatRuNum(recGoalWeight, 1) + " кг (около " + estWeeks + " нед. при темпе ~" +
+                    formatRuNum(paceCfg.weeklyKg, 2) + " кг/нед). Следите за регулярным сном и силовыми нагрузками.";
+
+                return {
+                    bmi: bmi,
+                    bmiText: formatRuNum(bmi, 1) + " (" + bmiLabel + ")",
+                    tdee: tdee,
+                    recGoalWeight: recGoalWeight,
+                    estWeeks: estWeeks,
+                    calTarget: calTarget,
+                    protTarget: protTarget,
+                    note: note
+                };
+            }
+
+            function createDefaultState() {
+                var today = getTodayKey();
+                return {
+                    onboardingCompleted: false,
+                    activeTab: "today",
+                    activeDate: today,
+                    sex: "male",
+                    age: 22,
+                    height: 178,
+                    weight: 65,
+                    build: "mesomorph",
+                    activity: "moderate",
+                    pace: "comfort",
+                    goalWeight: 75,
+                    calTarget: 2800,
+                    protTarget: 130,
+                    xp: 0,
+                    streak: 1,
+                    meals: [],
+                    weightHistory: [{ date: today, weight: 65 }],
+                    dayHistory: []
+                };
+            }
+
+            var appState = createDefaultState();
+
+            function saveState() {
+                try {
+                    store.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (e) {}
+            }
+
+            function loadState() {
+                var base = createDefaultState();
+                try {
+                    var raw = store.getItem(STORAGE_KEY);
+                    if (!raw) return base;
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== "object") return base;
+
+                    base.onboardingCompleted = Boolean(parsed.onboardingCompleted);
+                    base.activeTab = ["today", "progress", "settings", "rules"].indexOf(parsed.activeTab) !== -1 ? parsed.activeTab : "today";
+                    base.activeDate = typeof parsed.activeDate === "string" && parsed.activeDate ? parsed.activeDate : getTodayKey();
+                    base.sex = parsed.sex === "female" ? "female" : "male";
+                    base.age = Math.min(90, Math.max(14, parseNum(parsed.age, 22)));
+                    base.height = Math.min(230, Math.max(130, parseNum(parsed.height, 178)));
+                    base.weight = Math.min(250, Math.max(35, parseNum(parsed.weight, 65)));
+                    base.build = ["ectomorph", "mesomorph", "endomorph"].indexOf(parsed.build) !== -1 ? parsed.build : "mesomorph";
+                    base.activity = ["sedentary", "light", "moderate", "active", "athlete"].indexOf(parsed.activity) !== -1 ? parsed.activity : "moderate";
+                    base.pace = ["slow", "comfort", "fast"].indexOf(parsed.pace) !== -1 ? parsed.pace : "comfort";
+                    base.goalWeight = Math.min(300, Math.max(35, parseNum(parsed.goalWeight, 75)));
+                    base.calTarget = Math.min(10000, Math.max(1000, Math.round(parseNum(parsed.calTarget, 2800))));
+                    base.protTarget = Math.min(600, Math.max(30, Math.round(parseNum(parsed.protTarget, 130))));
+                    base.xp = Math.max(0, Math.round(parseNum(parsed.xp, 0)));
+                    base.streak = Math.max(1, Math.round(parseNum(parsed.streak, 1)));
+                    base.meals = Array.isArray(parsed.meals) ? parsed.meals : [];
+                    base.weightHistory = Array.isArray(parsed.weightHistory) && parsed.weightHistory.length ? parsed.weightHistory : [{ date: base.activeDate, weight: base.weight }];
+                    base.dayHistory = Array.isArray(parsed.dayHistory) ? parsed.dayHistory : [];
+                } catch (e) {}
+                return base;
+            }
+
+            function showBanner(msg) {
+                var banner = document.getElementById("status-banner");
+                var textEl = document.getElementById("status-banner-text");
+                if (textEl) textEl.textContent = msg;
+                if (banner) banner.classList.add("is-visible");
+            }
+
+            function hideBanner() {
+                var banner = document.getElementById("status-banner");
+                if (banner) banner.classList.remove("is-visible");
+            }
+
+            // Переход на новый день с переносом в архив
+            function startNewDay(nextDateKey, isAuto) {
+                var sumCal = 0;
+                var sumProt = 0;
+                for (var i = 0; i < appState.meals.length; i++) {
+                    sumCal += parseNum(appState.meals[i].cal, 0);
+                    sumProt += parseNum(appState.meals[i].prot, 0);
+                }
+
+                if (appState.meals.length > 0 || sumCal > 0) {
+                    var hitGoal = sumCal >= appState.calTarget * 0.85;
+                    if (hitGoal) {
+                        appState.streak += 1;
+                    } else if (isAuto) {
+                        appState.streak = 1;
+                    }
+                    appState.dayHistory.unshift({
+                        id: "day_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                        date: appState.activeDate,
+                        cal: Math.round(sumCal),
+                        calTarget: appState.calTarget,
+                        prot: Math.round(sumProt),
+                        protTarget: appState.protTarget,
+                        mealsCount: appState.meals.length
+                    });
+                    if (appState.dayHistory.length > 30) {
+                        appState.dayHistory = appState.dayHistory.slice(0, 30);
+                    }
+                }
+
+                appState.activeDate = nextDateKey || getTodayKey();
+                appState.meals = [];
+                saveState();
+                if (isAuto) {
+                    showBanner("Наступил новый день (" + formatDateDisplay(appState.activeDate) + ") — счётчики обновлены, прошлый день сохранён в архив.");
+                }
+            }
+
+            function checkClockDateChange() {
+                var nowKey = getTodayKey();
+                if (appState.activeDate && appState.activeDate !== nowKey) {
+                    startNewDay(nowKey, true);
+                    renderAll();
+                }
+            }
+
+            // Переключение экранов
+            function switchTab(tabName) {
+                var validTabs = ["today", "progress", "settings", "rules"];
+                var targetTab = validTabs.indexOf(tabName) !== -1 ? tabName : "today";
+                appState.activeTab = targetTab;
+                saveState();
+
+                var navButtons = document.querySelectorAll(".nav-btn[data-tab]");
+                for (var i = 0; i < navButtons.length; i++) {
+                    var btn = navButtons[i];
+                    var isMatch = btn.getAttribute("data-tab") === targetTab;
+                    if (isMatch) {
+                        btn.classList.add("is-active");
+                    } else {
+                        btn.classList.remove("is-active");
+                    }
+                }
+
+                var sections = document.querySelectorAll(".view-section");
+                for (var j = 0; j < sections.length; j++) {
+                    var sec = sections[j];
+                    var secId = "view-" + targetTab;
+                    if (sec.id === secId) {
+                        sec.classList.add("is-active");
+                        sec.style.display = "block";
+                    } else {
+                        sec.classList.remove("is-active");
+                        sec.style.display = "none";
+                    }
+                }
+
+                if (targetTab === "settings") {
+                    fillSettingsForm();
+                }
+            }
+
+            function refreshCoachPreview(prefix) {
+                var sexEl = document.getElementById(prefix + "-sex");
+                var ageEl = document.getElementById(prefix + "-age");
+                var heightEl = document.getElementById(prefix + "-height");
+                var weightEl = document.getElementById(prefix + "-weight");
+                var buildEl = document.getElementById(prefix + "-build");
+                var actEl = document.getElementById(prefix + "-activity");
+                var paceEl = document.getElementById(prefix + "-pace");
+
+                if (!sexEl || !ageEl || !heightEl || !weightEl || !buildEl || !actEl || !paceEl) return null;
+
+                var plan = calculateCoachPlan({
+                    sex: sexEl.value,
+                    age: ageEl.value,
+                    height: heightEl.value,
+                    weight: weightEl.value,
+                    build: buildEl.value,
+                    activity: actEl.value,
+                    pace: paceEl.value
+                });
+
+                var bmiOut = document.getElementById(prefix + "-bmi-out");
+                var tdeeOut = document.getElementById(prefix + "-tdee-out");
+                var recWOut = document.getElementById(prefix + "-rec-weight-out");
+                var weeksOut = document.getElementById(prefix + "-weeks-out");
+                var noteOut = document.getElementById(prefix + "-coach-note");
+
+                if (bmiOut) bmiOut.textContent = plan.bmiText;
+                if (tdeeOut) tdeeOut.textContent = plan.tdee + " ккал";
+                if (recWOut) recWOut.textContent = formatRuNum(plan.recGoalWeight, 1) + " кг";
+                if (weeksOut) weeksOut.textContent = "~" + plan.estWeeks + " нед.";
+                if (noteOut) noteOut.textContent = plan.note;
+
+                return plan;
+            }
+
+            function fillOnboardingForm() {
+                var plan = calculateCoachPlan(appState);
+                document.getElementById("ob-sex").value = appState.sex;
+                document.getElementById("ob-age").value = String(appState.age);
+                document.getElementById("ob-height").value = formatRuNum(appState.height, 0);
+                document.getElementById("ob-weight").value = formatRuNum(appState.weight, 1);
+                document.getElementById("ob-build").value = appState.build;
+                document.getElementById("ob-activity").value = appState.activity;
+                document.getElementById("ob-pace").value = appState.pace;
+
+                document.getElementById("ob-goal-weight").value = formatRuNum(plan.recGoalWeight, 1);
+                document.getElementById("ob-cal-target").value = String(plan.calTarget);
+                document.getElementById("ob-prot-target").value = String(plan.protTarget);
+                refreshCoachPreview("ob");
+            }
+
+            function fillSettingsForm() {
+                document.getElementById("set-sex").value = appState.sex;
+                document.getElementById("set-age").value = String(appState.age);
+                document.getElementById("set-height").value = formatRuNum(appState.height, 0);
+                document.getElementById("set-weight").value = formatRuNum(appState.weight, 1);
+                document.getElementById("set-build").value = appState.build;
+                document.getElementById("set-activity").value = appState.activity;
+                document.getElementById("set-pace").value = appState.pace;
+
+                document.getElementById("set-goal-weight").value = formatRuNum(appState.goalWeight, 1);
+                document.getElementById("set-cal-target").value = String(appState.calTarget);
+                document.getElementById("set-prot-target").value = String(appState.protTarget);
+                refreshCoachPreview("set");
+            }
+
+            function escapeText(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function renderHeader() {
+                var level = Math.floor(appState.xp / 200) + 1;
+                var xpInLevel = appState.xp % 200;
+                var xpPct = Math.min(100, Math.round((xpInLevel / 200) * 100));
+
+                var goalLine = document.getElementById("header-goal-line");
+                var lvlEl = document.getElementById("badge-level");
+                var xpEl = document.getElementById("badge-xp");
+                var streakEl = document.getElementById("badge-streak");
+                var xpBar = document.getElementById("xp-bar-fill");
+
+                if (goalLine) {
+                    goalLine.textContent = "Цель: " + formatRuNum(appState.goalWeight, 1) + " кг • Сейчас: " + formatRuNum(appState.weight, 1) + " кг";
+                }
+                if (lvlEl) lvlEl.textContent = "Ур. " + level;
+                if (xpEl) xpEl.textContent = xpInLevel + " / 200 XP";
+                if (streakEl) streakEl.textContent = "Серия: " + appState.streak + " дн.";
+                if (xpBar) xpBar.style.width = xpPct + "%";
+            }
+
+            function renderToday() {
+                var dateLabel = document.getElementById("today-date-label");
+                if (dateLabel) {
+                    var todayKey = getTodayKey();
+                    dateLabel.textContent = appState.activeDate === todayKey
+                        ? "Сегодня (" + formatDateDisplay(appState.activeDate) + ")"
+                        : "День " + formatDateDisplay(appState.activeDate);
+                }
+
+                var totalCal = 0;
+                var totalProt = 0;
+                for (var i = 0; i < appState.meals.length; i++) {
+                    totalCal += parseNum(appState.meals[i].cal, 0);
+                    totalProt += parseNum(appState.meals[i].prot, 0);
+                }
+                totalCal = Math.round(totalCal);
+                totalProt = Math.round(totalProt);
+
+                var calTarget = Math.max(1, Math.round(parseNum(appState.calTarget, 2800)));
+                var protTarget = Math.max(1, Math.round(parseNum(appState.protTarget, 130)));
+
+                var calPct = Math.min(100, Math.round((totalCal / calTarget) * 100));
+                var protPct = Math.min(100, Math.round((totalProt / protTarget) * 100));
+
+                var calRem = Math.max(0, calTarget - totalCal);
+                var protRem = Math.max(0, protTarget - totalProt);
+
+                document.getElementById("today-cal-val").textContent = String(totalCal);
+                document.getElementById("today-cal-target").textContent = String(calTarget);
+                document.getElementById("today-cal-rem").textContent = calRem > 0 ? "(осталось " + calRem + ")" : "(норма выполнена)";
+                document.getElementById("today-cal-bar").style.width = calPct + "%";
+
+                document.getElementById("today-prot-val").textContent = String(totalProt);
+                document.getElementById("today-prot-target").textContent = String(protTarget);
+                document.getElementById("today-prot-rem").textContent = protRem > 0 ? "(осталось " + protRem + " г)" : "(норма выполнена)";
+                document.getElementById("today-prot-bar").style.width = protPct + "%";
+
+                var listEl = document.getElementById("today-meals-list");
+                if (!listEl) return;
+
+                if (!appState.meals.length) {
+                    listEl.innerHTML = '<div class="empty-note">Пока записей нет. Напишите выше, что вы съели.</div>';
+                    return;
+                }
+
+                var html = "";
+                for (var j = 0; j < appState.meals.length; j++) {
+                    var m = appState.meals[j];
+                    html += '<div class="list-item">' +
+                        '<div>' +
+                        '<div class="item-title">' + escapeText(m.name) + '</div>' +
+                        '<div class="item-meta">~' + escapeText(m.grams) + ' г • ' + escapeText(m.cal) + ' ккал • ' + escapeText(m.prot) + ' г белка</div>' +
+                        '</div>' +
+                        '<button type="button" class="btn-danger-sm" data-delete-meal="' + escapeText(m.id) + '">Удалить</button>' +
+                        '</div>';
+                }
+                listEl.innerHTML = html;
+            }
+
+            function renderProgress() {
+                var curEl = document.getElementById("prog-current-weight");
+                var goalEl = document.getElementById("prog-goal-diff");
+                if (curEl) curEl.textContent = formatRuNum(appState.weight, 1) + " кг";
+                if (goalEl) {
+                    var left = appState.goalWeight - appState.weight;
+                    if (left > 0) {
+                        goalEl.textContent = "Цель " + formatRuNum(appState.goalWeight, 1) + " кг (+" + formatRuNum(left, 1) + " кг)";
+                    } else {
+                        goalEl.textContent = "Цель " + formatRuNum(appState.goalWeight, 1) + " кг (достигнута)";
+                    }
+                }
+
+                var wList = document.getElementById("weight-history-list");
+                if (wList) {
+                    if (!appState.weightHistory.length) {
+                        wList.innerHTML = '<div class="empty-note">Записей веса пока нет.</div>';
+                    } else {
+                        var wHtml = "";
+                        for (var i = appState.weightHistory.length - 1; i >= 0; i--) {
+                            var item = appState.weightHistory[i];
+                            wHtml += '<div class="list-item">' +
+                                '<div class="item-title">' + formatRuNum(item.weight, 1) + ' кг</div>' +
+                                '<div class="item-meta">' + formatDateDisplay(item.date) + '</div>' +
+                                '</div>';
+                        }
+                        wList.innerHTML = wHtml;
+                    }
+                }
+
+                var dList = document.getElementById("day-history-list");
+                if (dList) {
+                    if (!appState.dayHistory.length) {
+                        dList.innerHTML = '<div class="empty-note">Архив пуст. Завершённые дни появятся здесь автоматически.</div>';
+                    } else {
+                        var dHtml = "";
+                        for (var k = 0; k < appState.dayHistory.length; k++) {
+                            var dItem = appState.dayHistory[k];
+                            dHtml += '<div class="list-item">' +
+                                '<div>' +
+                                '<div class="item-title">День ' + formatDateDisplay(dItem.date) + '</div>' +
+                                '<div class="item-meta">Приёмов пищи: ' + escapeText(dItem.mealsCount) + '</div>' +
+                                '</div>' +
+                                '<div class="item-meta" style="text-align:right;font-weight:700;color:#e2e8f0;">' +
+                                escapeText(dItem.cal) + ' / ' + escapeText(dItem.calTarget) + ' ккал<br>' +
+                                escapeText(dItem.prot) + ' / ' + escapeText(dItem.protTarget) + ' г белка' +
+                                '</div>' +
+                                '</div>';
+                        }
+                        dList.innerHTML = dHtml;
+                    }
+                }
+            }
+
+            function renderAll() {
+                renderHeader();
+                renderToday();
+                renderProgress();
+            }
+
+            var eventsBound = false;
+
+            function bindEventsOnce() {
+                if (eventsBound) return;
+                eventsBound = true;
+
+                // Навигация по вкладкам
+                var navButtons = document.querySelectorAll(".nav-btn[data-tab]");
+                for (var i = 0; i < navButtons.length; i++) {
+                    navButtons[i].addEventListener("click", function () {
+                        var tab = this.getAttribute("data-tab");
+                        switchTab(tab);
+                    });
+                }
+
+                var hideBannerBtn = document.getElementById("btn-hide-banner");
+                if (hideBannerBtn) {
+                    hideBannerBtn.addEventListener("click", hideBanner);
+                }
+
+                var newDayBtn = document.getElementById("btn-new-day");
+                if (newDayBtn) {
+                    newDayBtn.addEventListener("click", function () {
+                        startNewDay(getTodayKey(), false);
+                        renderAll();
+                        showBanner("Начат новый день. Предыдущие записи дня перенесены в архив.");
+                    });
+                }
+
+                // Примеры блюд
+                var sampleButtons = document.querySelectorAll(".chip-btn[data-sample]");
+                for (var j = 0; j < sampleButtons.length; j++) {
+                    sampleButtons[j].addEventListener("click", function () {
+                        var sample = this.getAttribute("data-sample") || "";
+                        var input = document.getElementById("food-text-input");
+                        if (input) {
+                            input.value = sample;
+                            input.focus();
+                        }
+                    });
+                }
+
+                // Добавление приёма пищи
+                var foodForm = document.getElementById("food-add-form");
+                if (foodForm) {
+                    foodForm.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        var input = document.getElementById("food-text-input");
+                        var raw = input ? input.value.trim() : "";
+                        if (!raw) {
+                            showBanner("Введите название блюда или порцию, например: тарелка риса с гуляшом.");
+                            return;
+                        }
+                        var parsed = parseFoodInput(raw);
+                        appState.meals.unshift({
+                            id: "meal_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                            name: parsed.name,
+                            grams: parsed.grams,
+                            cal: parsed.cal,
+                            prot: parsed.prot
+                        });
+                        appState.xp += 25;
+                        saveState();
+                        if (input) input.value = "";
+                        renderAll();
+                        showBanner("Добавлено: " + parsed.name + " (" + parsed.cal + " ккал, " + parsed.prot + " г белка) • +25 XP");
+                    });
+                }
+
+                // Удаление записи о приёме пищи
+                var mealsList = document.getElementById("today-meals-list");
+                if (mealsList) {
+                    mealsList.addEventListener("click", function (e) {
+                        var target = e.target;
+                        var btn = target && target.closest ? target.closest("[data-delete-meal]") : null;
+                        if (!btn) return;
+                        var id = btn.getAttribute("data-delete-meal");
+                        var nextMeals = [];
+                        for (var k = 0; k < appState.meals.length; k++) {
+                            if (appState.meals[k].id !== id) {
+                                nextMeals.push(appState.meals[k]);
+                            }
+                        }
+                        appState.meals = nextMeals;
+                        saveState();
+                        renderToday();
+                    });
+                }
+
+                // Обновление веса на экране Прогресс
+                var weightForm = document.getElementById("weight-update-form");
+                if (weightForm) {
+                    weightForm.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        var input = document.getElementById("progress-weight-input");
+                        var val = parseNum(input ? input.value : "", NaN);
+                        if (!Number.isFinite(val) || val < 30 || val > 260) {
+                            showBanner("Введите корректный вес в килограммах, например 68,5.");
+                            return;
+                        }
+                        var rounded = Math.round(val * 10) / 10;
+                        appState.weight = rounded;
+                        var today = getTodayKey();
+                        var last = appState.weightHistory[appState.weightHistory.length - 1];
+                        if (last && last.date === today) {
+                            last.weight = rounded;
+                        } else {
+                            appState.weightHistory.push({ date: today, weight: rounded });
+                        }
+                        saveState();
+                        if (input) input.value = "";
+                        renderAll();
+                        showBanner("Текущий вес обновлён: " + formatRuNum(rounded, 1) + " кг.");
+                    });
+                }
+
+                // Живой пересчёт в стартовой анкете
+                var obInputs = ["ob-sex", "ob-age", "ob-height", "ob-weight", "ob-build", "ob-activity", "ob-pace"];
+                for (var m = 0; m < obInputs.length; m++) {
+                    var el = document.getElementById(obInputs[m]);
+                    if (el) {
+                        el.addEventListener("change", function () {
+                            var p = refreshCoachPreview("ob");
+                            if (p) {
+                                document.getElementById("ob-goal-weight").value = formatRuNum(p.recGoalWeight, 1);
+                                document.getElementById("ob-cal-target").value = String(p.calTarget);
+                                document.getElementById("ob-prot-target").value = String(p.protTarget);
+                            }
+                        });
+                        el.addEventListener("input", function () {
+                            var p = refreshCoachPreview("ob");
+                            if (p) {
+                                document.getElementById("ob-goal-weight").value = formatRuNum(p.recGoalWeight, 1);
+                                document.getElementById("ob-cal-target").value = String(p.calTarget);
+                                document.getElementById("ob-prot-target").value = String(p.protTarget);
+                            }
+                        });
+                    }
+                }
+
+                // Сохранение стартовой анкеты
+                var obForm = document.getElementById("onboarding-form");
+                if (obForm) {
+                    obForm.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        var sex = document.getElementById("ob-sex").value === "female" ? "female" : "male";
+                        var age = Math.min(90, Math.max(14, parseNum(document.getElementById("ob-age").value, 22)));
+                        var height = Math.min(230, Math.max(130, parseNum(document.getElementById("ob-height").value, 178)));
+                        var weight = Math.min(250, Math.max(35, parseNum(document.getElementById("ob-weight").value, 65)));
+                        var build = document.getElementById("ob-build").value;
+                        var activity = document.getElementById("ob-activity").value;
+                        var pace = document.getElementById("ob-pace").value;
+
+                        var plan = calculateCoachPlan({
+                            sex: sex,
+                            age: age,
+                            height: height,
+                            weight: weight,
+                            build: build,
+                            activity: activity,
+                            pace: pace
+                        });
+
+                        var goalWeight = Math.min(300, Math.max(35, parseNum(document.getElementById("ob-goal-weight").value, plan.recGoalWeight)));
+                        var calTarget = Math.min(10000, Math.max(1000, Math.round(parseNum(document.getElementById("ob-cal-target").value, plan.calTarget))));
+                        var protTarget = Math.min(600, Math.max(30, Math.round(parseNum(document.getElementById("ob-prot-target").value, plan.protTarget))));
+
+                        appState.sex = sex;
+                        appState.age = age;
+                        appState.height = height;
+                        appState.weight = Math.round(weight * 10) / 10;
+                        appState.build = build;
+                        appState.activity = activity;
+                        appState.pace = pace;
+                        appState.goalWeight = Math.round(goalWeight * 10) / 10;
+                        appState.calTarget = calTarget;
+                        appState.protTarget = protTarget;
+                        appState.onboardingCompleted = true;
+
+                        var today = getTodayKey();
+                        appState.weightHistory = [{ date: today, weight: appState.weight }];
+
+                        saveState();
+
+                        var modal = document.getElementById("onboarding-modal");
+                        if (modal) modal.classList.remove("is-open");
+
+                        switchTab("today");
+                        renderAll();
+                        showBanner("План сохранён! Цель: " + formatRuNum(appState.goalWeight, 1) + " кг • " + appState.calTarget + " ккал и " + appState.protTarget + " г белка.");
+                    });
+                }
+
+                // Живой пересчёт на экране Настройки
+                var setInputs = ["set-sex", "set-age", "set-height", "set-weight", "set-build", "set-activity", "set-pace"];
+                for (var n = 0; n < setInputs.length; n++) {
+                    var sEl = document.getElementById(setInputs[n]);
+                    if (sEl) {
+                        sEl.addEventListener("change", function () { refreshCoachPreview("set"); });
+                        sEl.addEventListener("input", function () { refreshCoachPreview("set"); });
+                    }
+                }
+
+                var applyCoachBtn = document.getElementById("btn-apply-coach");
+                if (applyCoachBtn) {
+                    applyCoachBtn.addEventListener("click", function () {
+                        var p = refreshCoachPreview("set");
+                        if (p) {
+                            document.getElementById("set-goal-weight").value = formatRuNum(p.recGoalWeight, 1);
+                            document.getElementById("set-cal-target").value = String(p.calTarget);
+                            document.getElementById("set-prot-target").value = String(p.protTarget);
+                            showBanner("Подставлены расчётные значения фитнес-тренера и врача.");
+                        }
+                    });
+                }
+
+                var settingsForm = document.getElementById("settings-form");
+                if (settingsForm) {
+                    settingsForm.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        var sex = document.getElementById("set-sex").value === "female" ? "female" : "male";
+                        var age = Math.min(90, Math.max(14, parseNum(document.getElementById("set-age").value, appState.age)));
+                        var height = Math.min(230, Math.max(130, parseNum(document.getElementById("set-height").value, appState.height)));
+                        var weight = Math.min(250, Math.max(35, parseNum(document.getElementById("set-weight").value, appState.weight)));
+                        var build = document.getElementById("set-build").value;
+                        var activity = document.getElementById("set-activity").value;
+                        var pace = document.getElementById("set-pace").value;
+                        var goalWeight = Math.min(300, Math.max(35, parseNum(document.getElementById("set-goal-weight").value, appState.goalWeight)));
+                        var calTarget = Math.min(10000, Math.max(1000, Math.round(parseNum(document.getElementById("set-cal-target").value, appState.calTarget))));
+                        var protTarget = Math.min(600, Math.max(30, Math.round(parseNum(document.getElementById("set-prot-target").value, appState.protTarget))));
+
+                        appState.sex = sex;
+                        appState.age = age;
+                        appState.height = height;
+                        appState.weight = Math.round(weight * 10) / 10;
+                        appState.build = build;
+                        appState.activity = activity;
+                        appState.pace = pace;
+                        appState.goalWeight = Math.round(goalWeight * 10) / 10;
+                        appState.calTarget = calTarget;
+                        appState.protTarget = protTarget;
+                        appState.onboardingCompleted = true;
+
+                        saveState();
+                    renderAll();
+                    refreshCoachPreview("set");
+                    showBanner("Изменения сохранены.");
+                });
+            }
+
+            function buildExportPayload() {
+                return JSON.stringify({
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    state: appState
+                }, null, 2);
+            }
+
+            function applyImportedJsonString(rawText) {
+                var trimmed = String(rawText || "").trim();
+                if (!trimmed) {
+                    showBanner("Вставьте JSON-резервную копию или выберите файл.");
+                    return false;
+                }
+                var parsed;
+                try {
+                    parsed = JSON.parse(trimmed);
+                } catch (err) {
+                    showBanner("Ошибка чтения JSON: проверьте формат текста.");
+                    return false;
+                }
+
+                var candidate = (parsed && typeof parsed === "object" && parsed.state && typeof parsed.state === "object")
+                    ? parsed.state
+                    : parsed;
+
+                if (!candidate || typeof candidate !== "object") {
+                    showBanner("Некорректная структура резервной копии.");
+                    return false;
+                }
+
+                var base = createDefaultState();
+                base.onboardingCompleted = candidate.onboardingCompleted !== undefined ? Boolean(candidate.onboardingCompleted) : true;
+                base.activeTab = ["today", "progress", "settings", "rules"].indexOf(candidate.activeTab) !== -1 ? candidate.activeTab : "settings";
+                base.activeDate = typeof candidate.activeDate === "string" && candidate.activeDate ? candidate.activeDate : getTodayKey();
+                base.sex = candidate.sex === "female" ? "female" : "male";
+                base.age = Math.min(90, Math.max(14, parseNum(candidate.age, 22)));
+                base.height = Math.min(230, Math.max(130, parseNum(candidate.height, 178)));
+                base.weight = Math.min(250, Math.max(35, parseNum(candidate.weight, 65)));
+                base.build = ["ectomorph", "mesomorph", "endomorph"].indexOf(candidate.build) !== -1 ? candidate.build : "mesomorph";
+                base.activity = ["sedentary", "light", "moderate", "active", "athlete"].indexOf(candidate.activity) !== -1 ? candidate.activity : "moderate";
+                base.pace = ["slow", "comfort", "fast"].indexOf(candidate.pace) !== -1 ? candidate.pace : "comfort";
+                base.goalWeight = Math.min(300, Math.max(35, parseNum(candidate.goalWeight, 75)));
+                base.calTarget = Math.min(10000, Math.max(1000, Math.round(parseNum(candidate.calTarget, 2800))));
+                base.protTarget = Math.min(600, Math.max(30, Math.round(parseNum(candidate.protTarget, 130))));
+                base.xp = Math.max(0, Math.round(parseNum(candidate.xp, 0)));
+                base.streak = Math.max(1, Math.round(parseNum(candidate.streak, 1)));
+                base.meals = Array.isArray(candidate.meals) ? candidate.meals : [];
+                base.weightHistory = Array.isArray(candidate.weightHistory) && candidate.weightHistory.length
+                    ? candidate.weightHistory
+                    : [{ date: base.activeDate, weight: base.weight }];
+                base.dayHistory = Array.isArray(candidate.dayHistory) ? candidate.dayHistory : [];
+
+                appState = base;
+                checkClockDateChange();
+                saveState();
+                fillSettingsForm();
+                renderAll();
+                var area = document.getElementById("json-backup-textarea");
+                if (area) area.value = buildExportPayload();
+                showBanner("Резервная копия успешно импортирована.");
+                return true;
+            }
+
+            var exportBtn = document.getElementById("btn-export-json");
+            if (exportBtn) {
+                exportBtn.addEventListener("click", function () {
+                    var jsonStr = buildExportPayload();
+                    var area = document.getElementById("json-backup-textarea");
+                    if (area) area.value = jsonStr;
+                    try {
+                        var blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+                        var url = URL.createObjectURL(blob);
+                        var link = document.createElement("a");
+                        link.href = url;
+                        link.download = "massa-tvoy-plan-" + getTodayKey() + ".json";
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                        showBanner("Файл резервной копии сформирован (JSON также показан в поле ниже).");
+                    } catch (err) {
+                        showBanner("JSON подготовлен в текстовом поле ниже — вы можете скопировать его.");
+                    }
+                });
+            }
+
+            var copyJsonBtn = document.getElementById("btn-copy-json");
+            if (copyJsonBtn) {
+                copyJsonBtn.addEventListener("click", function () {
+                    var jsonStr = buildExportPayload();
+                    var area = document.getElementById("json-backup-textarea");
+                    if (area) {
+                        area.value = jsonStr;
+                        area.focus();
+                        area.select();
+                    }
+                    var copied = false;
+                    try {
+                        copied = document.execCommand("copy");
+                    } catch (e) {
+                        copied = false;
+                    }
+                    if (copied) {
+                        showBanner("JSON резервной копии скопирован в буфер обмена.");
+                    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(jsonStr).then(function () {
+                            showBanner("JSON резервной копии скопирован в буфер обмена.");
+                        }, function () {
+                            showBanner("Текст JSON выделен — скопируйте его вручную.");
+                        });
+                    } else {
+                        showBanner("Текст JSON выделен — скопируйте его вручную.");
+                    }
+                });
+            }
+
+            var openImportFileBtn = document.getElementById("btn-open-import-file");
+            var importFileInput = document.getElementById("import-json-file");
+            if (openImportFileBtn && importFileInput) {
+                openImportFileBtn.addEventListener("click", function () {
+                    importFileInput.value = "";
+                    importFileInput.click();
+                });
+                importFileInput.addEventListener("change", function () {
+                    var file = importFileInput.files && importFileInput.files[0];
+                    if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        var content = ev && ev.target ? ev.target.result : "";
+                        var area = document.getElementById("json-backup-textarea");
+                        if (area && typeof content === "string") area.value = content;
+                        applyImportedJsonString(content);
+                    };
+                    reader.onerror = function () {
+                        showBanner("Не удалось прочитать выбранный файл.");
+                    };
+                    reader.readAsText(file, "utf-8");
+                });
+            }
+
+            var importTextBtn = document.getElementById("btn-import-json-text");
+            if (importTextBtn) {
+                importTextBtn.addEventListener("click", function () {
+                    var area = document.getElementById("json-backup-textarea");
+                    applyImportedJsonString(area ? area.value : "");
+                });
+            }
+
+            // Проверка смены даты по часам каждые 30 секунд и при возвращении во вкладку
+                setInterval(checkClockDateChange, 30000);
+                document.addEventListener("visibilitychange", function () {
+                    if (!document.hidden) {
+                        checkClockDateChange();
+                    }
+                });
+            }
+
+            function bootApp() {
+                try {
+                    appState = loadState();
+                    checkClockDateChange();
+                    bindEventsOnce();
+                    renderAll();
+                    switchTab(appState.activeTab || "today");
+
+                    var obModal = document.getElementById("onboarding-modal");
+                    if (appState.onboardingCompleted === false) {
+                        fillOnboardingForm();
+                        if (obModal) obModal.classList.add("is-open");
+                    } else if (obModal) {
+                        obModal.classList.remove("is-open");
+                    }
+                } catch (err) {
+                    showFatalError(err);
+                }
+            }
+
+            // Немедленный запуск и запуск по DOMContentLoaded с защитой от двойного старта
+            bootApp();
+            document.addEventListener("DOMContentLoaded", function () {
+                if (!eventsBound) {
+                    bootApp();
+                } else {
+                    renderAll();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
